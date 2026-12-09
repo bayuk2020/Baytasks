@@ -48,12 +48,17 @@ function KantorAiPage() {
   const [error, setError] = useState<string | null>(null);
   const [memuatUlang, setMemuatUlang] = useState(false);
 
+  // Saringan antrian. Perlu ada: ringkasan bisa berkata "job terbuka 3"
+  // sementara 40 baris terbaru semuanya `done`, karena yang macet justru job
+  // LAMA. Tanpa saringan ini angka di atas tidak bisa ditelusuri ke barisnya.
+  const [hanyaTerbuka, setHanyaTerbuka] = useState(false);
+
   // Baris approval yang sedang dikirim. Tombolnya dimatikan supaya satu
   // keputusan tidak terkirim dua kali dari layar yang sama.
   const [mengirim, setMengirim] = useState<number | null>(null);
   const [kabar, setKabar] = useState<{ nada: "ok" | "kalah" | "gagal"; teks: string } | null>(null);
 
-  const muat = useCallback(async (halus = false) => {
+  const muat = useCallback(async (halus = false, terbukaSaja = false) => {
     if (halus) setMemuatUlang(true);
 
     try {
@@ -61,7 +66,7 @@ function KantorAiPage() {
       // gunanya menunggu berurutan.
       const [k, j, a] = await Promise.all([
         kantorAiApi.karyawan(),
-        kantorAiApi.jobs(),
+        kantorAiApi.jobs(terbukaSaja ? "terbuka" : undefined),
         kantorAiApi.approvals("pending"),
       ]);
 
@@ -79,12 +84,12 @@ function KantorAiPage() {
   }, []);
 
   useEffect(() => {
-    void muat();
+    void muat(false, hanyaTerbuka);
 
-    const t = setInterval(() => void muat(true), POLL_MS);
+    const t = setInterval(() => void muat(true, hanyaTerbuka), POLL_MS);
 
     return () => clearInterval(t);
-  }, [muat]);
+  }, [muat, hanyaTerbuka]);
 
   const putuskan = async (id: number, keputusan: "setuju" | "tolak") => {
     setMengirim(id);
@@ -108,7 +113,7 @@ function KantorAiPage() {
       });
     } finally {
       setMengirim(null);
-      await muat(true);
+      await muat(true, hanyaTerbuka);
     }
   };
 
@@ -143,7 +148,7 @@ function KantorAiPage() {
             </div>
 
             <button
-              onClick={() => void muat(true)}
+              onClick={() => void muat(true, hanyaTerbuka)}
               className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs text-muted-foreground hover:text-foreground hover:border-cyan-400/30 transition"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${memuatUlang ? "animate-spin" : ""}`} />
@@ -360,11 +365,26 @@ function KantorAiPage() {
         <div className="flex items-center gap-2 mb-3">
           <Clock className="h-4 w-4 text-[var(--neon)]" />
           <h2 className="font-semibold">Antrian job</h2>
-          <span className="text-xs text-muted-foreground">{jobs.length} terbaru</span>
+          <span className="text-xs text-muted-foreground">
+            {jobs.length} {hanyaTerbuka ? "yang belum selesai" : "terbaru"}
+          </span>
+
+          <button
+            onClick={() => setHanyaTerbuka((v) => !v)}
+            className={`ml-auto rounded-lg border px-2.5 py-1 text-xs transition ${
+              hanyaTerbuka
+                ? "border-cyan-400/40 bg-cyan-500/10 text-cyan-200"
+                : "border-white/10 text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {hanyaTerbuka ? "Tampilkan semua" : "Hanya yang belum selesai"}
+          </button>
         </div>
 
         {jobs.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Belum ada job.</p>
+          <p className="text-sm text-muted-foreground">
+            {hanyaTerbuka ? "Tidak ada job yang menggantung." : "Belum ada job."}
+          </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
