@@ -17,6 +17,7 @@ import {
   Camera,
   X,
   Network,
+  Bot,
   Home, CheckSquare, List, Target
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -37,7 +38,8 @@ const navItems = [
   { to: "/analytics", label: "Analytics", icon: BarChart3 },
   { to: "/settings", label: "Settings", icon: Settings },
   { to: "/docs", label: "Install & API", icon: BookOpen },
-  { to: "/finance", label: "Finance Hub", icon: Wallet }
+  { to: "/finance", label: "Finance Hub", icon: Wallet },
+  { to: "/kantor-ai", label: "Kantor AI", icon: Bot }
 ];
 
 export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: () => void }) {
