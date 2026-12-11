@@ -182,7 +182,59 @@ export type HasilKeputusan = {
   status: string;
 };
 
+/**
+ * Katalog dua tingkat (D-072). `fakta` adalah satu-satunya sumber klaim yang
+ * boleh ditulis Designer dan Publisher; kosong berarti mereka menulis tanpa
+ * klaim sama sekali, bukan berarti boleh mengarang.
+ */
+export type Produk = {
+  id: number;
+  brand_id: number;
+  nama: string;
+  slug: string;
+  kategori: string | null;
+  fakta: string[];
+  harga: string | null;
+  target: string | null;
+  cta: string | null;
+  alias: string[];
+  is_active: boolean;
+};
+
+export type Brand = {
+  id: number;
+  nama: string;
+  slug: string;
+  akun_sosmed: Record<string, string>;
+  gaya_bahasa: string | null;
+  warna: Record<string, string>;
+  font: string | null;
+  contoh_caption: string[];
+  larangan: string[];
+  is_active: boolean;
+  produk: Produk[];
+};
+
 export const kantorAiApi = {
+  katalog: () =>
+    request<{ brands: Brand[]; jumlah_produk: number; produk_tanpa_fakta: string[] }>("/katalog"),
+
+  simpanBrand: (id: number | null, data: Partial<Brand>) =>
+    request<{ brand: Brand }>(id ? `/katalog/brand/${id}` : "/katalog/brand", {
+      method: id ? "PUT" : "POST",
+      body: JSON.stringify(data),
+    }),
+
+  simpanProduk: (id: number | null, data: Partial<Produk>) =>
+    request<{ produk: Produk }>(id ? `/katalog/produk/${id}` : "/katalog/produk", {
+      method: id ? "PUT" : "POST",
+      body: JSON.stringify(data),
+    }),
+
+  /** Produk tidak dihapus, hanya dinonaktifkan: konten lama menunjuk ke sini. */
+  arsipProduk: (id: number) =>
+    request<{ produk: Produk }>(`/katalog/produk/${id}/arsip`, { method: "POST" }),
+
   karyawan: () => request<{ success: boolean; karyawan: Karyawan[]; ringkasan: Ringkasan }>("/karyawan"),
 
   jobs: (status?: string) =>

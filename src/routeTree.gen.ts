@@ -19,6 +19,7 @@ import { Route as HabitsRouteImport } from './routes/habits'
 import { Route as IndexoldRouteImport } from './routes/indexold'
 import { Route as JournalRouteImport } from './routes/journal'
 import { Route as KantorAiRouteImport } from './routes/kantor-ai'
+import { Route as KatalogRouteImport } from './routes/katalog'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as MindmapRouteImport } from './routes/mindmap'
 import { Route as PomodoroRouteImport } from './routes/pomodoro'
@@ -87,6 +88,11 @@ const JournalRoute = JournalRouteImport.update({
 const KantorAiRoute = KantorAiRouteImport.update({
   id: '/kantor-ai',
   path: '/kantor-ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KatalogRoute = KatalogRouteImport.update({
+  id: '/katalog',
+  path: '/katalog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LibraryRoute = LibraryRouteImport.update({
@@ -196,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/indexold': typeof IndexoldRoute
   '/journal': typeof JournalRoute
   '/kantor-ai': typeof KantorAiRoute
+  '/katalog': typeof KatalogRoute
   '/library': typeof LibraryRoute
   '/mindmap': typeof MindmapRoute
   '/pomodoro': typeof PomodoroRoute
@@ -226,6 +233,7 @@ export interface FileRoutesByTo {
   '/indexold': typeof IndexoldRoute
   '/journal': typeof JournalRoute
   '/kantor-ai': typeof KantorAiRoute
+  '/katalog': typeof KatalogRoute
   '/library': typeof LibraryRoute
   '/mindmap': typeof MindmapRoute
   '/pomodoro': typeof PomodoroRoute
@@ -258,6 +266,7 @@ export interface FileRoutesById {
   '/indexold': typeof IndexoldRoute
   '/journal': typeof JournalRoute
   '/kantor-ai': typeof KantorAiRoute
+  '/katalog': typeof KatalogRoute
   '/library': typeof LibraryRoute
   '/mindmap': typeof MindmapRoute
   '/pomodoro': typeof PomodoroRoute
@@ -384,6 +393,7 @@ export interface RootRouteChildren {
   IndexoldRoute: typeof IndexoldRoute
   JournalRoute: typeof JournalRoute
   KantorAiRoute: typeof KantorAiRoute
+  KatalogRoute: typeof KatalogRoute
   LibraryRoute: typeof LibraryRoute
   MindmapRoute: typeof MindmapRoute
   PomodoroRoute: typeof PomodoroRoute
@@ -466,6 +476,13 @@ declare module '@tanstack/react-router' {
       path: '/kantor-ai'
       fullPath: '/kantor-ai'
       preLoaderRoute: typeof KantorAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/katalog': {
+      id: '/katalog'
+      path: '/katalog'
+      fullPath: '/katalog'
+      preLoaderRoute: typeof KatalogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/library': {
@@ -642,6 +659,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexoldRoute: IndexoldRoute,
   JournalRoute: JournalRoute,
   KantorAiRoute: KantorAiRoute,
+  KatalogRoute: KatalogRoute,
   LibraryRoute: LibraryRoute,
   MindmapRoute: MindmapRoute,
   PomodoroRoute: PomodoroRoute,
