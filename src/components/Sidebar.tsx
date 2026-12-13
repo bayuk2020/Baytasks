@@ -19,7 +19,8 @@ import {
   Network,
   Bot,
   Package,
-  Home, CheckSquare, List, Target
+  Home, CheckSquare, List, Target,
+  Lightbulb,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useStore } from "@/lib/store";
@@ -41,7 +42,8 @@ const navItems = [
   { to: "/docs", label: "Install & API", icon: BookOpen },
   { to: "/finance", label: "Finance Hub", icon: Wallet },
   { to: "/kantor-ai", label: "Kantor AI", icon: Bot },
-  { to: "/katalog", label: "Katalog", icon: Package }
+  { to: "/katalog", label: "Katalog", icon: Package },
+  { to: "/bank-ide", label: "Bank Ide", icon: Lightbulb }
 ];
 
 export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: () => void }) {

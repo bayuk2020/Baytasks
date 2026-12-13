@@ -215,7 +215,55 @@ export type Brand = {
   produk: Produk[];
 };
 
+/**
+ * Bank Ide (D-073 BAGIAN 4).
+ *
+ * `status` di sini istilah layar ("baru", "dipertimbangkan", "jadi_tugas",
+ * "arsip"), bukan nilai yang tersimpan di kolom `ideas.status`. Pemetaannya
+ * ada di BankIdeController: tabelnya tabel lama berisi data lama, dan
+ * mengubah isinya berarti ALTER tabel lama (dilarang, D-057).
+ */
+export type StatusIde = "baru" | "dipertimbangkan" | "jadi_tugas" | "arsip";
+
+export type Ide = {
+  id: number;
+  text: string;
+  category: string | null;
+  next_action: string | null;
+  status: StatusIde;
+  project: { id: number; name: string } | null;
+  created_at: string | null;
+};
+
+export type ProjectRingkas = { id: number; name: string; code: string | null };
+
+export type DaftarIde = {
+  ide: Ide[];
+  jumlah: Record<StatusIde, number>;
+  project: ProjectRingkas[];
+};
+
 export const kantorAiApi = {
+  ide: (filter?: { status?: StatusIde; project_id?: number; cari?: string }) => {
+    const q = new URLSearchParams();
+    if (filter?.status) q.set("status", filter.status);
+    if (filter?.project_id) q.set("project_id", String(filter.project_id));
+    if (filter?.cari) q.set("cari", filter.cari);
+    const ekor = q.toString();
+
+    return request<DaftarIde>(ekor ? `/ide?${ekor}` : "/ide");
+  },
+
+  simpanIde: (id: number, data: Partial<Pick<Ide, "text" | "category" | "next_action" | "status">> & { project_id?: number | null }) =>
+    request<{ ide: Ide }>(`/ide/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+
+  /** Ide TIDAK dipindah: statusnya jadi "jadi_tugas" dan teksnya tetap utuh. */
+  jadikanTugas: (id: number, data: { board_id: number; title?: string; due_at?: string | null }) =>
+    request<{ ide: Ide; task: { id: number; title: string; board_id: number } }>(
+      `/ide/${id}/jadikan-tugas`,
+      { method: "POST", body: JSON.stringify(data) },
+    ),
+
   katalog: () =>
     request<{ brands: Brand[]; jumlah_produk: number; produk_tanpa_fakta: string[] }>("/katalog"),
 

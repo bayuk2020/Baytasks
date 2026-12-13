@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
+import { Route as BankIdeRouteImport } from './routes/bank-ide'
 import { Route as BoardRouteImport } from './routes/board'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as DocsRouteImport } from './routes/docs'
@@ -48,6 +49,11 @@ const IndexRoute = IndexRouteImport.update({
 const AnalyticsRoute = AnalyticsRouteImport.update({
   id: '/analytics',
   path: '/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BankIdeRoute = BankIdeRouteImport.update({
+  id: '/bank-ide',
+  path: '/bank-ide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BoardRoute = BoardRouteImport.update({
@@ -194,6 +200,7 @@ const GoalsListRoute = GoalsListRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
+  '/bank-ide': typeof BankIdeRoute
   '/board': typeof BoardRoute
   '/calendar': typeof CalendarRoute
   '/docs': typeof DocsRoute
@@ -226,6 +233,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
+  '/bank-ide': typeof BankIdeRoute
   '/board': typeof BoardRoute
   '/calendar': typeof CalendarRoute
   '/docs': typeof DocsRoute
@@ -258,6 +266,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/analytics': typeof AnalyticsRoute
+  '/bank-ide': typeof BankIdeRoute
   '/board': typeof BoardRoute
   '/calendar': typeof CalendarRoute
   '/docs': typeof DocsRoute
@@ -292,6 +301,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/analytics'
+    | '/bank-ide'
     | '/board'
     | '/calendar'
     | '/docs'
@@ -300,6 +310,7 @@ export interface FileRouteTypes {
     | '/indexold'
     | '/journal'
     | '/kantor-ai'
+    | '/katalog'
     | '/library'
     | '/mindmap'
     | '/pomodoro'
@@ -323,6 +334,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/analytics'
+    | '/bank-ide'
     | '/board'
     | '/calendar'
     | '/docs'
@@ -330,6 +342,7 @@ export interface FileRouteTypes {
     | '/indexold'
     | '/journal'
     | '/kantor-ai'
+    | '/katalog'
     | '/library'
     | '/mindmap'
     | '/pomodoro'
@@ -353,6 +366,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/analytics'
+    | '/bank-ide'
     | '/board'
     | '/calendar'
     | '/docs'
@@ -361,6 +375,7 @@ export interface FileRouteTypes {
     | '/indexold'
     | '/journal'
     | '/kantor-ai'
+    | '/katalog'
     | '/library'
     | '/mindmap'
     | '/pomodoro'
@@ -385,6 +400,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnalyticsRoute: typeof AnalyticsRoute
+  BankIdeRoute: typeof BankIdeRoute
   BoardRoute: typeof BoardRoute
   CalendarRoute: typeof CalendarRoute
   DocsRoute: typeof DocsRoute
@@ -420,6 +436,13 @@ declare module '@tanstack/react-router' {
       path: '/analytics'
       fullPath: '/analytics'
       preLoaderRoute: typeof AnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bank-ide': {
+      id: '/bank-ide'
+      path: '/bank-ide'
+      fullPath: '/bank-ide'
+      preLoaderRoute: typeof BankIdeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/board': {
@@ -651,6 +674,7 @@ const FinanceRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnalyticsRoute: AnalyticsRoute,
+  BankIdeRoute: BankIdeRoute,
   BoardRoute: BoardRoute,
   CalendarRoute: CalendarRoute,
   DocsRoute: DocsRoute,
