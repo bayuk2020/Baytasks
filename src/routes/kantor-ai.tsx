@@ -184,7 +184,7 @@ function KantorAiPage() {
       </motion.div>
 
       {error && (
-        <div className="flex items-start gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/[0.04] p-4 text-sm text-rose-300">
+        <div className="flex items-start gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/[0.04] p-4 text-sm text-rose-300 light:text-rose-700">
           <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
           <div>{error}</div>
         </div>
@@ -204,10 +204,10 @@ function KantorAiPage() {
           <div
             className={`mt-3 rounded-xl border p-3 text-sm ${
               kabar.nada === "ok"
-                ? "border-emerald-500/20 bg-emerald-500/[0.05] text-emerald-300"
+                ? "border-emerald-500/20 bg-emerald-500/[0.05] text-emerald-300 light:text-emerald-700"
                 : kabar.nada === "kalah"
-                  ? "border-amber-500/20 bg-amber-500/[0.05] text-amber-300"
-                  : "border-rose-500/20 bg-rose-500/[0.05] text-rose-300"
+                  ? "border-amber-500/20 bg-amber-500/[0.05] text-amber-300 light:text-amber-700"
+                  : "border-rose-500/20 bg-rose-500/[0.05] text-rose-300 light:text-rose-700"
             }`}
           >
             <pre className="whitespace-pre-wrap font-sans">{kabar.teks}</pre>
@@ -229,7 +229,7 @@ function KantorAiPage() {
                     <span>#{a.id}</span>
                     <span>job #{a.job_id}</span>
                     {a.karyawan && <span>{a.karyawan.name}</span>}
-                    <span className={a.sisa_jam !== null && a.sisa_jam <= 6 ? "text-rose-300" : ""}>
+                    <span className={a.sisa_jam !== null && a.sisa_jam <= 6 ? "text-rose-300 light:text-rose-700" : ""}>
                       {a.sisa_jam === null ? "tanpa kedaluwarsa" : `sisa ${a.sisa_jam} jam`}
                     </span>
                   </div>
@@ -244,7 +244,7 @@ function KantorAiPage() {
                   <button
                     disabled={mengirim === a.id}
                     onClick={() => void putuskan(a.id, "setuju")}
-                    className="flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-40 transition"
+                    className="flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300 light:text-emerald-700 hover:bg-emerald-500/20 disabled:opacity-40 transition"
                   >
                     {mengirim === a.id ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -256,7 +256,7 @@ function KantorAiPage() {
                   <button
                     disabled={mengirim === a.id}
                     onClick={() => void putuskan(a.id, "tolak")}
-                    className="flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-300 hover:bg-rose-500/20 disabled:opacity-40 transition"
+                    className="flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-300 light:text-rose-700 hover:bg-rose-500/20 disabled:opacity-40 transition"
                   >
                     <X className="h-3.5 w-3.5" />
                     Tolak
@@ -291,7 +291,7 @@ function KantorAiPage() {
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wide ${
                     k.is_active
-                      ? "bg-emerald-500/15 text-emerald-300"
+                      ? "bg-emerald-500/15 text-emerald-300 light:text-emerald-700"
                       : "bg-white/5 text-muted-foreground"
                   }`}
                 >
@@ -307,7 +307,7 @@ function KantorAiPage() {
                   <div className="font-mono mt-0.5">
                     {k.job_hari_ini}
                     <span className="text-muted-foreground"> / {k.limit_harian}</span>
-                    {k.limit_tercapai && <span className="text-rose-300 ml-1">limit</span>}
+                    {k.limit_tercapai && <span className="text-rose-300 light:text-rose-700 ml-1">limit</span>}
                   </div>
                 </div>
                 <div className="rounded-lg bg-black/20 p-2">
@@ -328,7 +328,7 @@ function KantorAiPage() {
                   </div>
                 )}
                 {k.job_gagal_hari_ini > 0 && (
-                  <div className="flex items-center gap-1.5 text-rose-300">
+                  <div className="flex items-center gap-1.5 text-rose-300 light:text-rose-700">
                     <AlertTriangle className="h-3 w-3" />
                     {k.job_gagal_hari_ini} job gagal hari ini
                   </div>
@@ -347,7 +347,7 @@ function KantorAiPage() {
                     <span
                       key={a.kode}
                       title={a.kode}
-                      className="flex items-center gap-1 rounded-md bg-cyan-500/10 px-1.5 py-0.5 text-[10px] text-cyan-200"
+                      className="flex items-center gap-1 rounded-md bg-cyan-500/10 px-1.5 py-0.5 text-[10px] text-cyan-200 light:text-cyan-800"
                     >
                       <Wrench className="h-2.5 w-2.5" />
                       {a.label}
@@ -373,7 +373,7 @@ function KantorAiPage() {
             onClick={() => setHanyaTerbuka((v) => !v)}
             className={`ml-auto rounded-lg border px-2.5 py-1 text-xs transition ${
               hanyaTerbuka
-                ? "border-cyan-400/40 bg-cyan-500/10 text-cyan-200"
+                ? "border-cyan-400/40 bg-cyan-500/10 text-cyan-200 light:text-cyan-800"
                 : "border-white/10 text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -414,7 +414,7 @@ function KantorAiPage() {
                     <td className="py-2 pr-3">
                       <LencanaStatus status={j.status} terbuka={j.terbuka} />
                       {j.error && (
-                        <div className="text-[10px] text-rose-300 mt-1 max-w-[18rem] line-clamp-2" title={j.error}>
+                        <div className="text-[10px] text-rose-300 light:text-rose-700 mt-1 max-w-[18rem] line-clamp-2" title={j.error}>
                           {j.error}
                         </div>
                       )}
@@ -468,7 +468,7 @@ function Angka({
       <div className="text-[11px] text-muted-foreground">{label}</div>
       <div
         className={`mt-1 font-mono text-lg ${
-          nada === "merah" ? "text-rose-300" : nada === "kuning" ? "text-amber-300" : ""
+          nada === "merah" ? "text-rose-300 light:text-rose-700" : nada === "kuning" ? "text-amber-300 light:text-amber-700" : ""
         }`}
       >
         {nilai}
@@ -480,12 +480,12 @@ function Angka({
 
 const WARNA_STATUS: Record<string, string> = {
   queued: "bg-white/5 text-muted-foreground",
-  running: "bg-cyan-500/15 text-cyan-300",
-  waiting_input: "bg-amber-500/15 text-amber-300",
-  waiting_approval: "bg-amber-500/15 text-amber-300",
-  done: "bg-emerald-500/15 text-emerald-300",
-  failed: "bg-rose-500/15 text-rose-300",
-  expired: "bg-rose-500/10 text-rose-300/70",
+  running: "bg-cyan-500/15 text-cyan-300 light:text-cyan-700",
+  waiting_input: "bg-amber-500/15 text-amber-300 light:text-amber-700",
+  waiting_approval: "bg-amber-500/15 text-amber-300 light:text-amber-700",
+  done: "bg-emerald-500/15 text-emerald-300 light:text-emerald-700",
+  failed: "bg-rose-500/15 text-rose-300 light:text-rose-700",
+  expired: "bg-rose-500/10 text-rose-300 light:text-rose-700/70",
   cancelled: "bg-white/5 text-muted-foreground",
 };
 

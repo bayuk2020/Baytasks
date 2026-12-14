@@ -3,6 +3,14 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/*
+ * Varian `light:` ADA karena `dark:` di proyek ini tidak bisa dipercaya:
+ * <html> selalu membawa class "dark", dan mode terang hanya MENAMBAH class
+ * "light" di atasnya (lihat SKRIP_TEMA_AWAL di routes/__root.tsx). Artinya
+ * setiap utility `dark:...` ikut menyala di mode terang. Untuk warna yang
+ * hanya benar di satu tema, pakai `light:` -- bukan `dark:`.
+ */
+@custom-variant light (&:is(.light *));
 
 /* BayTasks design system — matte black, soft neon blue, glassmorphism */
 

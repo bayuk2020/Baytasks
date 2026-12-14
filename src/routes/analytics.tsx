@@ -51,12 +51,12 @@ const RANGES = [7, 14, 30, 90] as const;
 
 const MODULE_META: Record<string, { label: string; icon: typeof Brain; color: string }> = {
   tasks: { label: "Tasks", icon: CheckCircle2, color: "text-[var(--neon)]" },
-  focus: { label: "Focus", icon: Brain, color: "text-violet-300" },
-  habits: { label: "Habits", icon: Flame, color: "text-orange-300" },
-  finance: { label: "Finance", icon: Wallet, color: "text-emerald-300" },
-  journal: { label: "Journal", icon: NotebookPen, color: "text-sky-300" },
-  reading: { label: "Reading", icon: Library, color: "text-amber-300" },
-  goals: { label: "Goals", icon: Target, color: "text-rose-300" },
+  focus: { label: "Focus", icon: Brain, color: "text-violet-300 light:text-violet-700" },
+  habits: { label: "Habits", icon: Flame, color: "text-orange-300 light:text-orange-700" },
+  finance: { label: "Finance", icon: Wallet, color: "text-emerald-300 light:text-emerald-700" },
+  journal: { label: "Journal", icon: NotebookPen, color: "text-sky-300 light:text-sky-700" },
+  reading: { label: "Reading", icon: Library, color: "text-amber-300 light:text-amber-700" },
+  goals: { label: "Goals", icon: Target, color: "text-rose-300 light:text-rose-700" },
 };
 
 const rupiah = (n: number) =>
@@ -173,7 +173,7 @@ function Analytics() {
                   onClick={() => setDays(r)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
                     days === r
-                      ? "bg-cyan-500/20 text-cyan-100"
+                      ? "bg-cyan-500/20 text-cyan-100 light:text-cyan-800"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -185,7 +185,7 @@ function Analytics() {
             <button
               onClick={exportJson}
               disabled={!data}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-cyan-400/20 bg-[var(--neon-soft)] text-cyan-100 text-sm hover:bg-cyan-500/20 transition disabled:opacity-40"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-cyan-400/20 bg-[var(--neon-soft)] text-cyan-100 light:text-cyan-800 text-sm hover:bg-cyan-500/20 transition disabled:opacity-40"
             >
               <Download className="h-4 w-4" />
               Export
@@ -195,7 +195,7 @@ function Analytics() {
       </motion.header>
 
       {error && (
-        <div className="rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+        <div className="rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200 light:text-rose-800">
           {error}
         </div>
       )}
@@ -409,12 +409,12 @@ function Analytics() {
 
             <Panel title="Finance" subtitle="Arus kas & kategori paling boros">
               <div className="grid grid-cols-3 gap-3 mb-4">
-                <Stat label="Masuk" value={rupiah(data.finance.income)} tone="text-emerald-300" />
-                <Stat label="Keluar" value={rupiah(data.finance.expense)} tone="text-rose-300" />
+                <Stat label="Masuk" value={rupiah(data.finance.income)} tone="text-emerald-300 light:text-emerald-700" />
+                <Stat label="Keluar" value={rupiah(data.finance.expense)} tone="text-rose-300 light:text-rose-700" />
                 <Stat
                   label="Arus kas"
                   value={rupiah(data.finance.cashflow)}
-                  tone={data.finance.cashflow >= 0 ? "text-emerald-300" : "text-rose-300"}
+                  tone={data.finance.cashflow >= 0 ? "text-emerald-300 light:text-emerald-700" : "text-rose-300 light:text-rose-700"}
                 />
               </div>
               {data.finance.topExpenseCategories.length === 0 ? (
@@ -470,7 +470,7 @@ function Analytics() {
             <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
               <div>
                 <h2 className="font-medium inline-flex items-center gap-2">
-                  <Lightbulb className="h-4 w-4 text-amber-300" /> Saran AI
+                  <Lightbulb className="h-4 w-4 text-amber-300 light:text-amber-700" /> Saran AI
                 </h2>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   AI menafsirkan angka di atas, per modul, lalu merangkumnya jadi langkah berikutnya.
@@ -481,7 +481,7 @@ function Analytics() {
               <button
                 onClick={askAdvice}
                 disabled={adviceLoading}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-amber-400/25 bg-amber-500/10 text-amber-100 text-sm hover:bg-amber-500/20 transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-amber-400/25 bg-amber-500/10 text-amber-100 light:text-amber-800 text-sm hover:bg-amber-500/20 transition disabled:opacity-50"
               >
                 <RefreshCw className={`h-4 w-4 ${adviceLoading ? "animate-spin" : ""}`} />
                 {adviceLoading ? "Menganalisis…" : advice ? "Analisis ulang" : "Minta saran AI"}
@@ -493,7 +493,7 @@ function Analytics() {
             )}
 
             {advice && !advice.success && (
-              <div className="rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+              <div className="rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200 light:text-rose-800">
                 {advice.message ?? "AI gagal merespons."}
               </div>
             )}
@@ -518,18 +518,18 @@ function Analytics() {
 
                 {advice.summary && (
                   <div className="rounded-2xl border border-cyan-400/25 bg-cyan-500/[0.07] p-4">
-                    <div className="text-sm font-medium text-cyan-100">Ringkasan keseluruhan</div>
+                    <div className="text-sm font-medium text-cyan-100 light:text-cyan-800">Ringkasan keseluruhan</div>
                     <p className="mt-2 text-sm leading-relaxed">{advice.summary}</p>
                   </div>
                 )}
 
                 {(advice.nextSteps?.length ?? 0) > 0 && (
                   <div className="rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.07] p-4">
-                    <div className="text-sm font-medium text-emerald-100">Yang sebaiknya kamu lakukan</div>
+                    <div className="text-sm font-medium text-emerald-100 light:text-emerald-800">Yang sebaiknya kamu lakukan</div>
                     <ol className="mt-2 space-y-1.5">
                       {advice.nextSteps!.map((s, i) => (
                         <li key={i} className="text-sm flex gap-2">
-                          <span className="text-emerald-300 font-semibold shrink-0">{i + 1}.</span>
+                          <span className="text-emerald-300 light:text-emerald-700 font-semibold shrink-0">{i + 1}.</span>
                           <span>{s}</span>
                         </li>
                       ))}

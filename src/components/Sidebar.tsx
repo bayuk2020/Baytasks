@@ -214,7 +214,7 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
             <input value={emoji} onChange={(e) => setEmoji(e.target.value)} placeholder="🚀" className="w-14 rounded-md bg-secondary px-2 py-1.5 text-sm outline-none focus:ring-1 focus:ring-ring" />
             <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="New board name" className="flex-1 rounded-md bg-secondary px-2.5 py-1.5 text-sm outline-none focus:ring-1 focus:ring-ring" />
           </div>
-          <button type="submit" className="mt-2 w-full rounded-md bg-cyan-500/20 border border-cyan-400/20 px-3 py-1.5 text-sm text-cyan-200 hover:bg-cyan-500/30 transition">
+          <button type="submit" className="mt-2 w-full rounded-md bg-cyan-500/20 border border-cyan-400/20 px-3 py-1.5 text-sm text-cyan-200 light:text-cyan-800 hover:bg-cyan-500/30 transition">
             Create Board
           </button>
         </form>

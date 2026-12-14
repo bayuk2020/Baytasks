@@ -140,7 +140,7 @@ function PomodoroPage() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button
             onClick={primaryAction}
-            className="h-14 px-6 rounded-2xl bg-cyan-500/15 border border-cyan-400/20 text-cyan-100 flex items-center gap-2 hover:bg-cyan-500/25 transition"
+            className="h-14 px-6 rounded-2xl bg-cyan-500/15 border border-cyan-400/20 text-cyan-100 light:text-cyan-800 flex items-center gap-2 hover:bg-cyan-500/25 transition"
           >
             {running ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
             {!running
@@ -280,11 +280,11 @@ function PomodoroPage() {
 function ScoreBadge({ score }: { score: number }) {
   const tone =
     score >= 75
-      ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/30"
+      ? "bg-emerald-500/15 text-emerald-300 light:text-emerald-700 border-emerald-400/30"
       : score >= 45
-        ? "bg-amber-500/15 text-amber-300 border-amber-400/30"
+        ? "bg-amber-500/15 text-amber-300 light:text-amber-700 border-amber-400/30"
         : score > 0
-          ? "bg-rose-500/15 text-rose-300 border-rose-400/30"
+          ? "bg-rose-500/15 text-rose-300 light:text-rose-700 border-rose-400/30"
           : "bg-secondary text-muted-foreground border-border";
 
   return (
@@ -312,7 +312,7 @@ function ModeButton({
       onClick={onClick}
       className={`px-4 py-2 rounded-2xl border flex items-center gap-2 transition ${
         active
-          ? "border-[color-mix(in_oklab,var(--neon)_35%,transparent)] bg-cyan-500/15 text-cyan-100"
+          ? "border-[color-mix(in_oklab,var(--neon)_35%,transparent)] bg-cyan-500/15 text-cyan-100 light:text-cyan-800"
           : "border-border bg-secondary/30 hover:border-cyan-400/20"
       }`}
     >

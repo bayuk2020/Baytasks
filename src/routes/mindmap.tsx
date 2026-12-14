@@ -184,10 +184,10 @@ function MindMapPage() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(167,139,250,0.09),transparent_35%)] pointer-events-none" />
         <div className="relative z-10">
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-violet-100 via-violet-300 to-fuchsia-400 bg-clip-text text-transparent">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-violet-100 via-violet-300 to-fuchsia-400 bg-clip-text text-transparent light:from-violet-700 light:via-violet-600 light:to-fuchsia-600">
               Mind Map
             </h1>
-            <Sparkles className="h-5 w-5 text-violet-300" />
+            <Sparkles className="h-5 w-5 text-violet-300 light:text-violet-600" />
           </div>
           <p className="text-sm text-muted-foreground mt-1">
             Pecah rencana jadi topik dan task bercabang. Task bisa ditautkan ke papan Kanban
@@ -213,7 +213,7 @@ function MindMapPage() {
             />
             <button
               onClick={createMap}
-              className="px-2.5 rounded-lg bg-violet-500/20 border border-violet-400/30 text-violet-100 hover:bg-violet-500/30 transition"
+              className="px-2.5 rounded-lg bg-violet-500/20 border border-violet-400/30 text-violet-100 light:text-violet-900 light:bg-violet-500/15 hover:bg-violet-500/30 transition"
               aria-label="Buat mind map"
             >
               <Plus className="h-4 w-4" />
@@ -234,7 +234,7 @@ function MindMapPage() {
                     onClick={() => setActiveId(m.id)}
                     className={`flex-1 min-w-0 text-left rounded-lg px-3 py-2 text-sm transition ${
                       activeId === m.id
-                        ? "bg-violet-500/15 text-violet-100 border border-violet-400/30"
+                        ? "bg-violet-500/15 text-violet-100 light:text-violet-900 border border-violet-400/30"
                         : "border border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/60"
                     }`}
                   >
@@ -258,7 +258,7 @@ function MindMapPage() {
         <section className="glass rounded-2xl p-5 border border-border/40 min-h-[400px]">
           {!detail ? (
             <div className="text-center text-muted-foreground py-16">
-              <Network className="h-8 w-8 mx-auto mb-3 text-violet-300/60" />
+              <Network className="h-8 w-8 mx-auto mb-3 text-violet-300/60 light:text-violet-600/70" />
               <p className="text-sm">Pilih atau buat mind map untuk mulai.</p>
             </div>
           ) : (
@@ -648,7 +648,7 @@ function NodeRow({
             {node.done && <Check className="h-3 w-3 text-primary-foreground" />}
           </button>
         ) : (
-          <FolderTree className="h-4 w-4 shrink-0 text-violet-300/80" />
+          <FolderTree className="h-4 w-4 shrink-0 text-violet-300/80 light:text-violet-700" />
         )}
 
         {/* Judul */}
@@ -808,7 +808,9 @@ function AddNodeRow({
           onClick={() => setType("topic")}
           title="Topik (pengelompok, tidak bisa dicentang)"
           className={`h-6 px-1.5 grid place-items-center transition ${
-            type === "topic" ? "bg-violet-500/20 text-violet-200" : "text-muted-foreground hover:text-foreground"
+            type === "topic"
+            ? "bg-violet-500/20 text-violet-200 light:text-violet-900"
+            : "text-muted-foreground hover:text-foreground"
           }`}
         >
           <FolderTree className="h-3 w-3" />
@@ -835,7 +837,7 @@ function AddNodeRow({
 
       <button
         onClick={submit}
-        className="shrink-0 h-6 px-2 rounded-md bg-violet-500/20 border border-violet-400/25 text-violet-100 text-xs hover:bg-violet-500/30 transition"
+        className="shrink-0 h-6 px-2 rounded-md bg-violet-500/20 border border-violet-400/25 text-violet-100 light:text-violet-900 text-xs hover:bg-violet-500/30 transition"
       >
         Tambah
       </button>

@@ -166,38 +166,38 @@ function KatalogPage() {
     <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold text-slate-100">
+          <h1 className="flex items-center gap-2 text-2xl font-semibold text-slate-100 light:text-slate-800">
             <Package className="h-6 w-6" /> Katalog
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-400">
             Brand menentukan CARA menulis. Produk menentukan APA yang boleh ditulis. Daftar
-            <strong className="text-slate-200"> fakta produk</strong> di bawah adalah satu-satunya klaim yang
+            <strong className="text-slate-200 light:text-slate-800"> fakta produk</strong> di bawah adalah satu-satunya klaim yang
             boleh dipakai Designer dan Publisher — kalau kosong, mereka menulis tanpa klaim sama sekali.
           </p>
         </div>
 
         <button
           onClick={() => void muat()}
-          className="flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:bg-slate-800"
+          className="flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 light:text-slate-700 hover:bg-slate-800"
         >
           <RefreshCw className="h-4 w-4" /> Muat ulang
         </button>
       </header>
 
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-red-900 bg-red-950/40 p-3 text-sm text-red-200">
+        <div className="flex items-start gap-2 rounded-lg border border-red-900 bg-red-950/40 p-3 text-sm text-red-200 light:text-red-800">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {error}
         </div>
       )}
 
       {kabar && (
-        <div className="flex items-start gap-2 rounded-lg border border-slate-700 bg-slate-900 p-3 text-sm text-slate-200">
+        <div className="flex items-start gap-2 rounded-lg border border-slate-700 bg-slate-900 p-3 text-sm text-slate-200 light:text-slate-800">
           <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" /> {kabar}
         </div>
       )}
 
       {tanpaFakta.length > 0 && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-900 bg-amber-950/30 p-3 text-sm text-amber-100">
+        <div className="flex items-start gap-2 rounded-lg border border-amber-900 bg-amber-950/30 p-3 text-sm text-amber-100 light:text-amber-800">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
             Belum ada fakta untuk: <strong>{tanpaFakta.join(", ")}</strong>. Itu bukan kerusakan — selama kosong,
@@ -210,7 +210,7 @@ function KatalogPage() {
         <section key={b.id} className="rounded-xl border border-slate-800 bg-slate-900/60">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 p-4">
             <div>
-              <h2 className="text-lg font-medium text-slate-100">{b.nama}</h2>
+              <h2 className="text-lg font-medium text-slate-100 light:text-slate-800">{b.nama}</h2>
               <p className="text-xs text-slate-500">
                 {b.slug} · {b.produk.length} produk
               </p>
@@ -226,7 +226,7 @@ function KatalogPage() {
                     contoh: keBaris(b.contoh_caption),
                   })
                 }
-                className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-300 hover:bg-slate-800"
+                className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-300 light:text-slate-700 hover:bg-slate-800"
               >
                 Ubah gaya &amp; larangan
               </button>
@@ -282,7 +282,7 @@ function KatalogPage() {
               <li key={p.id} className="p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h3 className="font-medium text-slate-100">
+                    <h3 className="font-medium text-slate-100 light:text-slate-800">
                       {p.nama}
                       {!p.is_active && <span className="ml-2 text-xs text-slate-500">(nonaktif)</span>}
                     </h3>
@@ -296,7 +296,7 @@ function KatalogPage() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => setForm(dariProduk(p))}
-                      className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-300 hover:bg-slate-800"
+                      className="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-300 light:text-slate-700 hover:bg-slate-800"
                     >
                       Ubah
                     </button>
@@ -316,11 +316,11 @@ function KatalogPage() {
                   <p className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-500">Fakta produk</p>
 
                   {p.fakta.length === 0 ? (
-                    <p className="text-sm text-amber-200/80">
+                    <p className="text-sm text-amber-200 light:text-amber-800/80">
                       Kosong. Karyawan akan menulis tanpa satu klaim pun tentang produk ini.
                     </p>
                   ) : (
-                    <ul className="list-disc space-y-0.5 pl-5 text-sm text-slate-200">
+                    <ul className="list-disc space-y-0.5 pl-5 text-sm text-slate-200 light:text-slate-800">
                       {p.fakta.map((f, i) => (
                         <li key={i}>{f}</li>
                       ))}
@@ -356,7 +356,7 @@ function KatalogPage() {
       {brands.length === 0 && !error && (
         <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 text-sm text-slate-400">
           Katalog masih kosong. Jalankan{" "}
-          <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-200">
+          <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-200 light:text-slate-800">
             php artisan db:seed --class=KantorAiKatalogSeeder
           </code>{" "}
           sekali, lalu muat ulang halaman ini.
@@ -367,7 +367,7 @@ function KatalogPage() {
 }
 
 const kelasInput =
-  "w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-slate-500";
+  "w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 light:text-slate-800 outline-none focus:border-slate-500";
 
 function Bidang({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -399,7 +399,7 @@ function Tombol({
 
       <button
         onClick={onBatal}
-        className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800"
+        className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 light:text-slate-700 hover:bg-slate-800"
       >
         Batal
       </button>

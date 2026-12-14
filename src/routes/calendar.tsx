@@ -412,7 +412,7 @@ function CalendarPage() {
   // PRIORITAS. Sudah dihapus: kartu sekarang diwarnai menurut STATUS (lihat
   // @/lib/statusMeta), dan prioritas tetap terbaca lewat tooltip kartu serta
   // kolom Prioritas di tabel Activity Log. Kelasnya juga memakai palet
-  // Tailwind mati seperti `text-cyan-100` / `text-red-200` yang hampir tidak
+  // Tailwind mati seperti `text-cyan-100 light:text-cyan-800` / `text-red-200 light:text-red-800` yang hampir tidak
   // terlihat di tema terang.
 
   return (
@@ -1126,7 +1126,7 @@ function CalendarPage() {
               disabled={loadingActivity || activityTasks.length === 0}
               title="Unduh laporan PDF sesuai filter di atas"
               // Warnanya diambil dari variabel tema, bukan palet Tailwind.
-              // `text-rose-100` di atas latar rose-500/10 bagus di tema gelap
+              // `text-rose-100 light:text-rose-800` di atas latar rose-500/10 bagus di tema gelap
               // tapi rasio kontrasnya cuma 2,4:1 di tema terang -- tulisannya
               // praktis hilang. Variabel ini punya nilai sendiri untuk terang.
               className="inline-flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded-lg border border-[color-mix(in_oklab,var(--priority-urgent)_38%,transparent)] bg-[color-mix(in_oklab,var(--priority-urgent)_14%,transparent)] text-[var(--priority-urgent)] hover:bg-[color-mix(in_oklab,var(--priority-urgent)_24%,transparent)] transition disabled:opacity-40 disabled:cursor-not-allowed"
@@ -1145,7 +1145,7 @@ function CalendarPage() {
               }
               disabled={loadingActivity || activityTasks.length === 0}
               title="Unduh laporan Excel sesuai filter di atas"
-              // Sama seperti tombol PDF: `text-emerald-100` hanya 1,6:1 di
+              // Sama seperti tombol PDF: `text-emerald-100 light:text-emerald-800` hanya 1,6:1 di
               // tema terang. Hijau "selesai" dipakai ulang di sini karena
               // sudah punya versi terang maupun gelap.
               className="inline-flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded-lg border border-[color-mix(in_oklab,var(--status-done)_38%,transparent)] bg-[color-mix(in_oklab,var(--status-done)_14%,transparent)] text-[var(--status-done)] hover:bg-[color-mix(in_oklab,var(--status-done)_24%,transparent)] transition disabled:opacity-40 disabled:cursor-not-allowed"

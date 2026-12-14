@@ -57,10 +57,17 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
     const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
+      // Unggahan berkas TIDAK boleh membawa Content-Type buatan kita: kalau
+      // header itu ada, browser tidak menulis boundary multipart-nya sendiri
+      // dan Laravel menerima body kosong tanpa satu pun pesan error.
+      const kirimBerkas = typeof FormData !== "undefined" && options?.body instanceof FormData;
+
       const res = await fetch(`${API}${endpoint}`, {
         ...options,
         signal: controller.signal,
-        headers: { "Content-Type": "application/json", Accept: "application/json", ...(options?.headers || {}) },
+        headers: kirimBerkas
+          ? { Accept: "application/json" }
+          : { "Content-Type": "application/json", Accept: "application/json", ...(options?.headers || {}) },
       });
 
       if (!res.ok) {
@@ -225,17 +232,29 @@ export type Brand = {
  */
 export type StatusIde = "baru" | "dipertimbangkan" | "jadi_tugas" | "arsip";
 
+export type Lampiran = {
+  id: number;
+  jenis: "gambar" | "tautan";
+  url: string;
+  judul: string | null;
+};
+
 export type Ide = {
   id: number;
   text: string;
   category: string | null;
   next_action: string | null;
   status: StatusIde;
-  project: { id: number; name: string } | null;
+  project: { id: number; name: string; emoji?: string | null } | null;
+  lampiran: Lampiran[];
   created_at: string | null;
 };
 
-export type ProjectRingkas = { id: number; name: string; code: string | null };
+/**
+ * `projects` TIDAK punya kolom `code` -- versi pertama halaman ini memintanya
+ * dan setiap pembukaan berakhir 500 (terukur 14 Des 2026).
+ */
+export type ProjectRingkas = { id: number; name: string; emoji: string | null };
 
 export type DaftarIde = {
   ide: Ide[];
@@ -254,8 +273,35 @@ export const kantorAiApi = {
     return request<DaftarIde>(ekor ? `/ide?${ekor}` : "/ide");
   },
 
+  buatIde: (data: { text: string; category?: string | null; next_action?: string | null; project_id?: number | null; status?: StatusIde }) =>
+    request<{ ide: Ide }>("/ide", { method: "POST", body: JSON.stringify(data) }),
+
   simpanIde: (id: number, data: Partial<Pick<Ide, "text" | "category" | "next_action" | "status">> & { project_id?: number | null }) =>
     request<{ ide: Ide }>(`/ide/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+
+  hapusIde: (id: number) => request<{ ok: boolean }>(`/ide/${id}`, { method: "DELETE" }),
+
+  tambahTautan: (id: number, url: string, judul?: string) =>
+    request<{ lampiran: Lampiran; ide: Ide }>(`/ide/${id}/lampiran`, {
+      method: "POST",
+      body: JSON.stringify({ jenis: "tautan", url, judul: judul || null }),
+    }),
+
+  /** Unggah gambar; `request()` yang melepas Content-Type untuk FormData. */
+  unggahGambar: (id: number, berkas: File, judul?: string) => {
+    const form = new FormData();
+    form.append("jenis", "gambar");
+    form.append("gambar", berkas);
+    if (judul) form.append("judul", judul);
+
+    return request<{ lampiran: Lampiran; ide: Ide }>(`/ide/${id}/lampiran`, {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  hapusLampiran: (id: number, lampiranId: number) =>
+    request<{ ok: boolean }>(`/ide/${id}/lampiran/${lampiranId}`, { method: "DELETE" }),
 
   /** Ide TIDAK dipindah: statusnya jadi "jadi_tugas" dan teksnya tetap utuh. */
   jadikanTugas: (id: number, data: { board_id: number; title?: string; due_at?: string | null }) =>
