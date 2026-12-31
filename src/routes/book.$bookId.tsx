@@ -41,7 +41,7 @@ export const Route = createFileRoute("/book/$bookId")({
     ],
   }),
   component: BookDetails,
-  errorComponent: ({ error }) => <Fallback message={error.message} />,
+  errorComponent: ({ error }) => <Fallback message={error instanceof Error ? error.message : String(error)} />,
   notFoundComponent: () => <Fallback message="Book not found." />,
 });
 

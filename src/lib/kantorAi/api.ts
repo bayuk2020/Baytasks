@@ -115,80 +115,6 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
 // BENTUK DATA
 // =====================================================================
 
-export type AlatKaryawan = { kode: string; label: string };
-
-export type Karyawan = {
-  code: string;
-  name: string;
-  role: string | null;
-  is_active: boolean;
-  model: string | null;
-  rantai: string[];
-  thinking: boolean;
-  alat: AlatKaryawan[];
-  job_hari_ini: number;
-  job_gagal_hari_ini: number;
-  limit_harian: number;
-  limit_tercapai: boolean;
-  biaya_hari_ini: number;
-  cache_persen: number | null;
-  terakhir_bekerja: string | null;
-};
-
-export type Ringkasan = {
-  job_hari_ini: number;
-  job_gagal_hari_ini: number;
-  biaya_hari_ini: number;
-  anggaran_harian: number;
-  anggaran_persen: number | null;
-  job_terbuka: number;
-  approval_pending: number;
-};
-
-export type Job = {
-  id: number;
-  parent_job_id: number | null;
-  karyawan: { code: string; name: string } | null;
-  status: string;
-  terbuka: boolean;
-  source: string | null;
-  pesan: string;
-  ringkas: string;
-  model: string | null;
-  provider: string | null;
-  biaya: number | null;
-  tarif: string | null;
-  durasi_ms: number | null;
-  percobaan: number | null;
-  dispatch_count: number | null;
-  error: string | null;
-  scheduled_at: string | null;
-  created_at: string | null;
-};
-
-export type Approval = {
-  id: number;
-  job_id: number;
-  summary: string;
-  payload: Record<string, unknown>;
-  status: string;
-  decided_via: string | null;
-  decided_at: string | null;
-  expires_at: string | null;
-  sisa_jam: number | null;
-  created_at: string | null;
-  karyawan: { code: string; name: string } | null;
-  job_status: string | null;
-  job_terbuka: boolean;
-};
-
-export type HasilKeputusan = {
-  success: boolean;
-  menang: boolean;
-  pesan: string;
-  status: string;
-};
-
 /**
  * Katalog dua tingkat (D-072). `fakta` adalah satu-satunya sumber klaim yang
  * boleh ditulis Designer dan Publisher; kosong berarti mereka menulis tanpa
@@ -328,24 +254,4 @@ export const kantorAiApi = {
   /** Produk tidak dihapus, hanya dinonaktifkan: konten lama menunjuk ke sini. */
   arsipProduk: (id: number) =>
     request<{ produk: Produk }>(`/katalog/produk/${id}/arsip`, { method: "POST" }),
-
-  karyawan: () => request<{ success: boolean; karyawan: Karyawan[]; ringkasan: Ringkasan }>("/karyawan"),
-
-  jobs: (status?: string) =>
-    request<{ success: boolean; jobs: Job[] }>(status ? `/jobs?status=${encodeURIComponent(status)}` : "/jobs"),
-
-  approvals: (status?: string) =>
-    request<{ success: boolean; approvals: Approval[] }>(
-      status ? `/approvals?status=${encodeURIComponent(status)}` : "/approvals",
-    ),
-
-  /**
-   * Pintu KEDUA approval. Yang pertama memutuskan menang; kalau pintu Telegram
-   * sudah menekan lebih dulu, endpoint membalas 409 dan `menang` false.
-   */
-  putuskan: (id: number, keputusan: "setuju" | "tolak") =>
-    request<HasilKeputusan>(`/approvals/${id}/putuskan`, {
-      method: "POST",
-      body: JSON.stringify({ keputusan }),
-    }),
 };

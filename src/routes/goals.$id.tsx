@@ -18,7 +18,7 @@ import { generateInsights, formatValue, daysRemaining, computeGoalProgress } fro
 export const Route = createFileRoute("/goals/$id")({
   head: () => ({ meta: [{ title: "Goal — BayTasks" }, { name: "description", content: "Goal overview, milestones, quarterly plans, analytics and activity." }] }),
   component: GoalDetail,
-  errorComponent: ({ error }) => <Fallback message={error.message} />,
+  errorComponent: ({ error }) => <Fallback message={error instanceof Error ? error.message : String(error)} />,
   notFoundComponent: () => <Fallback message="Goal not found." />,
 });
 
