@@ -177,7 +177,7 @@ function Dashboard() {
         ))}
       </div>
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold">Tim Muse ┬╖ {data.team.length} orang</h2>
+        <h2 className="font-semibold">Tim Muse · {data.team.length} orang</h2>
         <button className="flex items-center gap-2 text-xs" onClick={() => reload((n) => n + 1)}>
           <RefreshCw size={14} /> Perbarui
         </button>
@@ -211,7 +211,7 @@ function Dashboard() {
                 </span>
               </div>
               <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Clock3 size={12} /> API ┬╖{" "}
+                <Clock3 size={12} /> API ·{" "}
                 {p.last_used_at ? date(p.last_used_at) : "Belum digunakan"}
               </p>
             </button>
@@ -219,7 +219,7 @@ function Dashboard() {
         })}
       </div>
       <div className={panel + " space-y-4"}>
-        <h2 className="font-semibold">Antrean per PIC ┬╖ {rows.length} tugas</h2>
+        <h2 className="font-semibold">Antrean per PIC · {rows.length} tugas</h2>
         <div className="flex flex-wrap items-center gap-2">
           <select
             aria-label="PIC"
@@ -288,14 +288,14 @@ function Dashboard() {
             <div className="min-w-0">
               <p className="break-words font-medium">{t.title}</p>
               <p className="text-xs text-muted-foreground">
-                {t.context} ┬╖ {t.board} ┬╖ {t.priority} {!t.managed && "┬╖ Kanban lama"}
+                {t.context} · {t.board} · {t.priority} {!t.managed && "· Kanban lama"}
               </p>
             </div>
             <span className={t.status === "awaiting_approval" ? "text-amber-400" : ""}>
               {labels[t.status] ?? t.status}
             </span>
             <span className={t.overdue ? "text-rose-400" : ""}>
-              {t.overdue && "Terlambat ┬╖ "}
+              {t.overdue && "Terlambat · "}
               {date(t.deadline)}
             </span>
             <ArrowRight size={16} />
@@ -406,7 +406,7 @@ function TaskDetail({
               rel="noreferrer"
               href={task.work.evidence}
             >
-              Bukti ┬╖ {task.work.evidence}
+              Bukti · {task.work.evidence}
             </a>
           )}
           {task.status === "awaiting_approval" && (
@@ -429,7 +429,7 @@ function TaskDetail({
           {task.audit.map((a, i) => (
             <details key={i}>
               <summary className="cursor-pointer text-sm">
-                {a.created_at} ┬╖ {name(a.actor)} ┬╖ {a.action}
+                {a.created_at} · {name(a.actor)} · {a.action}
               </summary>
               <pre className="whitespace-pre-wrap break-all text-xs">
                 {JSON.stringify(JSON.parse(a.changes), null, 2)}
