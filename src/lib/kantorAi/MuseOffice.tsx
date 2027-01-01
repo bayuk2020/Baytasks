@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Clock3, RefreshCw, X } from "lucide-react";
 
-const api =
-  import.meta.env.VITE_BAYTASKS_V1_URL ||
-  (import.meta.env.DEV ? "http://127.0.0.1:8000/api/v1" : "/api/v1");
+// Same-origin: Worker BayTasks meneruskan route owner ke API dengan identitas
+// Cloudflare Access Bayu, jadi dashboard tidak perlu token dan tidak kena CORS.
+const api = import.meta.env.DEV ? "http://127.0.0.1:8000/api/v1" : "/api/v1";
 const roles: Record<string, [string, string]> = {
   han: ["Han", "Chief of Staff"],
   yurneth: ["Yurneth", "Admin & Operations"],

@@ -66,8 +66,45 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   return brandedErrorResponse();
 }
 
+const OWNER_EMAILS = ["bayuk2020@gmail.com", "bayuk2020@unimus.ac.id"];
+
+// Dashboard owner tanpa token: identitas Bayu dari Cloudflare Access di domain
+// baytasks ini, diteruskan ke API bersama JWT Access agar Laravel bisa memverifikasinya.
+async function ownerProxy(request: Request, env: unknown): Promise<Response> {
+  const email = (request.headers.get("Cf-Access-Authenticated-User-Email") ?? "")
+    .trim()
+    .toLowerCase();
+  const jwt = request.headers.get("Cf-Access-Jwt-Assertion") ?? "";
+  if (!OWNER_EMAILS.includes(email) || !jwt) {
+    return Response.json(
+      { message: "Akses Bayu diperlukan. Masuk lewat Cloudflare Access." },
+      { status: 401, headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
+  const url = new URL(request.url);
+  const target =
+    "https://api.kabyra.my.id" + url.pathname.replace("/api/v1/owner/", "/api/v1/") + url.search;
+  const headers = new Headers();
+  headers.set("Accept", "application/json");
+  headers.set("X-BayTasks-Owner-Email", email);
+  headers.set("X-BayTasks-Access-Jwt", jwt);
+  let body: string | undefined;
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    body = await request.text();
+    headers.set("Content-Type", "application/json");
+  }
+  const res = await fetch(target, { method: request.method, headers, body, redirect: "manual" });
+  const out = new Headers(res.headers);
+  out.set("Cache-Control", "private, no-store");
+  out.delete("set-cookie");
+  return new Response(res.body, { status: res.status, headers: out });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    if (new URL(request.url).pathname.startsWith("/api/v1/owner/")) {
+      return ownerProxy(request, env);
+    }
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
