@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Clock3, LockKeyhole, RefreshCw, X } from "lucide-react";
+import { ArrowRight, Clock3, RefreshCw, X } from "lucide-react";
 
 const api =
   import.meta.env.VITE_BAYTASKS_V1_URL ||
@@ -57,15 +57,14 @@ const date = (s: string | null) =>
         timeStyle: "short",
         timeZone: "Asia/Jakarta",
       })
-    : "—";
+    : "ΓÇö";
 const name = (s: string | null) => (s ? (roles[s]?.[0] ?? s) : "Tanpa PIC");
 
-async function request<T>(token: string, path: string, data?: object): Promise<T> {
+async function request<T>(path: string, data?: object): Promise<T> {
   const res = await fetch(api + path, { credentials: "include",
     method: data ? "POST" : "GET",
     headers: {
       Accept: "application/json",
-      Authorization: "Bearer " + token,
       ...(data ? { "Content-Type": "application/json" } : {}),
     },
     body: data ? JSON.stringify(data) : undefined,
@@ -76,7 +75,7 @@ async function request<T>(token: string, path: string, data?: object): Promise<T
   if (!res.ok)
     throw new Error(
       res.status === 401 || res.status === 403
-        ? "Akses Bayu diperlukan. Periksa token atau masa berlakunya."
+        ? "Akses Bayu diperlukan. Masuk lewat Cloudflare Access."
         : res.status === 409
           ? "Permintaan berubah. Buka ulang detail tugas."
           : "API gagal (" + res.status + ").",
@@ -88,58 +87,20 @@ function message(e: unknown) {
 }
 
 export function MuseOffice() {
-  const [token, setToken] = useState("");
   return (
     <section className="space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="heading-gradient text-3xl font-bold">Kantor AI</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            BayTasks · Pengiriman ke Muse masih manual melalui Han
-          </p>
-        </div>
-        {token && (
-          <button className={field} onClick={() => setToken("")}>
-            Kunci halaman
-          </button>
-        )}
+      <header>
+        <h1 className="heading-gradient text-3xl font-bold">Kantor AI</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          BayTasks · Pengiriman ke Muse masih manual melalui Han
+        </p>
       </header>
-      {token ? (
-        <Dashboard token={token} />
-      ) : (
-        <form
-          method="post"
-          className={panel + " mx-auto max-w-lg space-y-4 sm:p-7"}
-          onSubmit={(e) => {
-            e.preventDefault();
-            setToken(String(new FormData(e.currentTarget).get("key")).trim());
-          }}
-        >
-          <LockKeyhole className="text-cyan-400" />
-          <h2 className="text-lg font-semibold">Akses pribadi Bayu</h2>
-          <label className="block text-sm">
-            Token pemilik • berlaku 30 menit
-            <input
-              className={field + " mt-2 w-full"}
-              type="password"
-              required
-              name="key"
-              autoComplete="off"
-              placeholder="Masukkan token sementara"
-            />
-          </label>
-          <p className="text-xs text-muted-foreground">
-            Buat di terminal backend dengan <code>php artisan muse:token create bayu</code>. Token
-            hanya disimpan di memori halaman.
-          </p>
-          <button className={active}>Buka dashboard</button>
-        </form>
-      )}
+      <Dashboard />
     </section>
   );
 }
 
-function Dashboard({ token }: { token: string }) {
+function Dashboard() {
   const [data, setData] = useState<Office>();
   const [error, setError] = useState("");
   const [refresh, reload] = useState(0);
@@ -154,7 +115,7 @@ function Dashboard({ token }: { token: string }) {
     let timer: ReturnType<typeof setTimeout>;
     async function load() {
       try {
-        const value = await request<Office>(token, "/office");
+        const value = await request<Office>("/owner/office");
         if (alive) {
           setData(value);
           setError("");
@@ -174,11 +135,11 @@ function Dashboard({ token }: { token: string }) {
       alive = false;
       clearTimeout(timer);
     };
-  }, [token, refresh]);
+  }, [refresh]);
   if (!data)
     return (
       <div role="status" className={panel}>
-        {error || "Memuat data BayTasks…"}
+        {error || "Memuat data BayTasksΓÇª"}
       </div>
     );
   const rows = data.tasks.filter(
@@ -216,7 +177,7 @@ function Dashboard({ token }: { token: string }) {
         ))}
       </div>
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold">Tim Muse · {data.team.length} orang</h2>
+        <h2 className="font-semibold">Tim Muse ┬╖ {data.team.length} orang</h2>
         <button className="flex items-center gap-2 text-xs" onClick={() => reload((n) => n + 1)}>
           <RefreshCw size={14} /> Perbarui
         </button>
@@ -250,7 +211,7 @@ function Dashboard({ token }: { token: string }) {
                 </span>
               </div>
               <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Clock3 size={12} /> API ·{" "}
+                <Clock3 size={12} /> API ┬╖{" "}
                 {p.last_used_at ? date(p.last_used_at) : "Belum digunakan"}
               </p>
             </button>
@@ -258,7 +219,7 @@ function Dashboard({ token }: { token: string }) {
         })}
       </div>
       <div className={panel + " space-y-4"}>
-        <h2 className="font-semibold">Antrean per PIC · {rows.length} tugas</h2>
+        <h2 className="font-semibold">Antrean per PIC ┬╖ {rows.length} tugas</h2>
         <div className="flex flex-wrap items-center gap-2">
           <select
             aria-label="PIC"
@@ -327,14 +288,14 @@ function Dashboard({ token }: { token: string }) {
             <div className="min-w-0">
               <p className="break-words font-medium">{t.title}</p>
               <p className="text-xs text-muted-foreground">
-                {t.context} · {t.board} · {t.priority} {!t.managed && "· Kanban lama"}
+                {t.context} ┬╖ {t.board} ┬╖ {t.priority} {!t.managed && "┬╖ Kanban lama"}
               </p>
             </div>
             <span className={t.status === "awaiting_approval" ? "text-amber-400" : ""}>
               {labels[t.status] ?? t.status}
             </span>
             <span className={t.overdue ? "text-rose-400" : ""}>
-              {t.overdue && "Terlambat · "}
+              {t.overdue && "Terlambat ┬╖ "}
               {date(t.deadline)}
             </span>
             <ArrowRight size={16} />
@@ -351,7 +312,6 @@ function Dashboard({ token }: { token: string }) {
       </div>
       {selected !== undefined && (
         <TaskDetail
-          token={token}
           id={selected}
           close={() => select(undefined)}
           changed={() => {
@@ -365,12 +325,10 @@ function Dashboard({ token }: { token: string }) {
 }
 
 function TaskDetail({
-  token,
   id,
   close,
   changed,
 }: {
-  token: string;
   id: number;
   close: () => void;
   changed: () => void;
@@ -382,7 +340,7 @@ function TaskDetail({
   useEffect(() => {
     let alive = true;
     dialog.current?.showModal();
-    void request<Detail>(token, "/tasks/" + id)
+    void request<Detail>("/owner/tasks/" + id)
       .then((t) => {
         if (alive) setTask(t);
       })
@@ -392,11 +350,11 @@ function TaskDetail({
     return () => {
       alive = false;
     };
-  }, [token, id]);
+  }, [id]);
   async function decide(decision: string) {
     setBusy(true);
     try {
-      await request(token, "/tasks/" + id + "/decision", {
+      await request("/owner/tasks/" + id + "/decision", {
         decision,
         request_id: task?.work.request_id,
       });
@@ -438,7 +396,7 @@ function TaskDetail({
           }).map(([l, v]) => (
             <div key={l}>
               <h3 className="text-xs text-muted-foreground">{l}</h3>
-              <p className="whitespace-pre-wrap">{v || "—"}</p>
+              <p className="whitespace-pre-wrap">{v || "ΓÇö"}</p>
             </div>
           ))}
           {task.work.evidence?.startsWith("https://") && (
@@ -448,7 +406,7 @@ function TaskDetail({
               rel="noreferrer"
               href={task.work.evidence}
             >
-              Bukti · {task.work.evidence}
+              Bukti ┬╖ {task.work.evidence}
             </a>
           )}
           {task.status === "awaiting_approval" && (
@@ -471,7 +429,7 @@ function TaskDetail({
           {task.audit.map((a, i) => (
             <details key={i}>
               <summary className="cursor-pointer text-sm">
-                {a.created_at} · {name(a.actor)} · {a.action}
+                {a.created_at} ┬╖ {name(a.actor)} ┬╖ {a.action}
               </summary>
               <pre className="whitespace-pre-wrap break-all text-xs">
                 {JSON.stringify(JSON.parse(a.changes), null, 2)}
@@ -480,7 +438,7 @@ function TaskDetail({
           ))}
         </>
       ) : (
-        !error && "Memuat detail…"
+        !error && "Memuat detailΓÇª"
       )}
     </dialog>
   );
