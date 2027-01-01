@@ -57,7 +57,7 @@ const date = (s: string | null) =>
         timeStyle: "short",
         timeZone: "Asia/Jakarta",
       })
-    : "ΓÇö";
+    : "-";
 const name = (s: string | null) => (s ? (roles[s]?.[0] ?? s) : "Tanpa PIC");
 
 async function request<T>(path: string, data?: object): Promise<T> {
@@ -139,7 +139,7 @@ function Dashboard() {
   if (!data)
     return (
       <div role="status" className={panel}>
-        {error || "Memuat data BayTasksΓÇª"}
+        {error || "Memuat data BayTasks..."}
       </div>
     );
   const rows = data.tasks.filter(
@@ -396,7 +396,7 @@ function TaskDetail({
           }).map(([l, v]) => (
             <div key={l}>
               <h3 className="text-xs text-muted-foreground">{l}</h3>
-              <p className="whitespace-pre-wrap">{v || "ΓÇö"}</p>
+              <p className="whitespace-pre-wrap">{v || "-"}</p>
             </div>
           ))}
           {task.work.evidence?.startsWith("https://") && (
@@ -438,7 +438,7 @@ function TaskDetail({
           ))}
         </>
       ) : (
-        !error && "Memuat detailΓÇª"
+        !error && "Memuat detail..."
       )}
     </dialog>
   );
