@@ -61,7 +61,7 @@ const date = (s: string | null) =>
 const name = (s: string | null) => (s ? (roles[s]?.[0] ?? s) : "Tanpa PIC");
 
 async function request<T>(token: string, path: string, data?: object): Promise<T> {
-  const res = await fetch(api + path, {
+  const res = await fetch(api + path, { credentials: "include",
     method: data ? "POST" : "GET",
     headers: {
       Accept: "application/json",
