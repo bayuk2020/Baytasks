@@ -5,7 +5,7 @@ import { ArrowRight, Clock3, RefreshCw, Search, X } from "lucide-react";
 // Cloudflare Access Bayu, jadi dashboard tidak perlu token dan tidak kena CORS.
 const api = import.meta.env.DEV ? "http://127.0.0.1:8000/api/v1" : "/api/v1";
 const roles: Record<string, [string, string]> = {
-  han: ["Han", "Chief of Staff"],
+  han: ["Han", "Chief"],
   yurneth: ["Yurneth", "Co-Chief/Admin"],
   edith: ["Edith", "Sekretaris Chief dan UNIMUS"],
   clover: ["Clover J", "Developer"],
@@ -236,10 +236,10 @@ function Dashboard() {
   );
   const stats: [string, number, string][] = [
     ["AI Employees", data.employees?.length ?? data.team.length, `${data.kpis?.connected ?? data.team.filter((p) => p.last_used_at).length} terhubung · ${data.kpis?.test_passed ?? 0} divisi uji lulus`],
-    ["Dalam antrean", data.tasks.filter((t) => ["backlog", "todo"].includes(t.status) || !t.assignee).length, "Unassigned / Backlog / Ready"],
-    ["In Progress", data.tasks.filter((t) => t.status === "in_progress").length, "Dari laporan PIC tercatat"],
-    ["Selesai", data.tasks.filter((t) => t.status === "done").length, "Done berbukti & terverifikasi"],
-    ["Perlu tindakan", data.tasks.filter((t) => ["blocked", "awaiting_approval"].includes(t.status)).length, "Blocked / approval"],
+    ["Dalam antrean", data.kpis?.in_queue ?? data.tasks.filter((t) => ["backlog", "todo"].includes(t.status) || !t.assignee).length, "Unassigned / Backlog / Ready"],
+    ["In Progress", data.kpis?.in_progress ?? data.tasks.filter((t) => t.status === "in_progress").length, "Dari laporan PIC tercatat"],
+    ["Selesai", data.kpis?.done ?? data.tasks.filter((t) => t.status === "done").length, "Done berbukti & terverifikasi"],
+    ["Perlu tindakan", data.kpis?.needs_attention ?? data.tasks.filter((t) => ["blocked", "awaiting_approval"].includes(t.status)).length, "Blocked / approval"],
   ];
   const approval = data.tasks.filter((t) => t.status === "awaiting_approval");
   const exportJson = () => {
@@ -321,7 +321,6 @@ function Dashboard() {
           </div>
         </div>
       )}
-      {tab === "Overview" && <OverviewPanels data={data} reload={() => reload((n) => n + 1)} openTask={select} />}
       {tab === "Projects" && <ProjectsPanel data={data} reload={() => reload((n) => n + 1)} openTasks={() => setTab("Tasks")} />}
       {tab === "Tasks" && <TasksPanel data={data} reload={() => reload((n) => n + 1)} openTask={select} />}
       {tab === "Overview" && (
@@ -342,50 +341,37 @@ function Dashboard() {
           </div>
         ))}
       </div>
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold">AI Team Status</h2>
-        <button className="flex items-center gap-2 text-xs" onClick={() => reload((n) => n + 1)}>
-          <RefreshCw size={14} /> Perbarui
-        </button>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {Object.keys(roles).map((id) => data.team.find((p) => p.id === id) ?? { id, last_used_at: null }).map((p) => {
-          const own = data.tasks.filter((t) => t.assignee === p.id && t.status !== "done");
-          const prof = data.employees?.find((e) => e.id === p.id) ?? data.team_profiles?.find((e) => e.owner === p.id);
-          return (
-            <button
-              key={p.id}
-              aria-pressed={pic === p.id}
-              onClick={() => { setEmployee(p.id); setTab("AI Employees"); }}
-              className={
-                panel +
-                " text-left transition hover:border-cyan-400/50 aria-pressed:border-cyan-400 aria-pressed:bg-cyan-400/5"
-              }
-            >
-              <div className="flex items-center gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-cyan-400/10 font-bold text-cyan-400">
-                  {p.id.slice(0, 2).toUpperCase()}
+      <div className="grid items-start gap-3 xl:grid-cols-[1.6fr_1fr]">
+        <div className={panel}>
+          <div className="flex items-start justify-between gap-3">
+            <div><h2 className="font-semibold">AI Team Status</h2>
+            <p className="text-sm text-muted-foreground">Roster, koneksi Muse Network, dan uji PIC tunggal</p></div>
+            <button className="text-sm text-cyan-400 hover:underline" onClick={() => setTab("AI Employees")}>Lihat tim</button>
+          </div>
+          <div className="mt-3 hidden grid-cols-[1.6fr_1fr_auto_auto] gap-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:grid">
+            <span>Employee</span><span>Connection</span><span>Uji</span><span>Task aktif</span>
+          </div>
+          {Object.keys(roles).map((id) => {
+            const own = data.tasks.filter((t) => t.assignee === id && t.status !== "done");
+            const prof = data.employees?.find((e) => e.id === id) ?? data.team_profiles?.find((e) => e.owner === id);
+            const connected = prof?.connection_status === "connected" || data.team.find((p) => p.id === id)?.last_used_at;
+            const uji = id === "han" ? "Koordinator routing" : id === "edith" ? "Uji berjalan" : "Uji lulus";
+            const colors: Record<string,string> = {han:"bg-violet-500/20 text-violet-300",yurneth:"bg-sky-500/20 text-sky-300",edith:"bg-emerald-500/20 text-emerald-300",clover:"bg-cyan-500/20 text-cyan-300",ernan:"bg-pink-500/20 text-pink-300",yutia:"bg-amber-500/20 text-amber-300",rinne:"bg-teal-500/20 text-teal-300",rihwa:"bg-rose-500/20 text-rose-300"};
+            return (
+              <button key={id} onClick={() => { setEmployee(id); setTab("AI Employees"); }} className="grid w-full grid-cols-[1.6fr_1fr_auto_auto] items-center gap-3 border-t border-white/10 py-3 text-left hover:text-cyan-400">
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className={"grid size-10 shrink-0 place-items-center rounded-xl font-bold " + colors[id]}>{id === "clover" ? "CJ" : name(id).slice(0,2).toUpperCase()}</span>
+                  <span className="min-w-0"><strong className="block truncate">{name(id)}</strong><span className="block truncate text-xs text-muted-foreground">{roles[id][1]}</span></span>
                 </span>
-                <div>
-                  <strong>{name(p.id)}</strong>
-                  <p className="text-xs text-muted-foreground">{roles[p.id]?.[1]}</p>
-                </div>
-              </div>
-              <div className="my-3 flex justify-between text-sm">
-                <span>{own.length} aktif</span>
-                <span className={own.some((t) => t.overdue) ? "text-rose-400" : ""}>
-                  {own.filter((t) => t.overdue).length} terlambat
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {prof?.connection_status === "connected" || p.last_used_at ? "● Terhubung" : "○ Belum terhubung"} · Uji: {prof?.test_status ?? "unknown"} · {own.length} task aktif
-              </p>
-              <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Clock3 size={12} /> API · {p.last_used_at ? date(p.last_used_at) : "Belum digunakan"}
-              </p>
-            </button>
-          );
-        })}
+                <span className="flex items-center gap-2 text-sm"><span className={"size-2 rounded-full " + (connected ? "bg-emerald-400" : "bg-amber-400")} />{connected ? "Terhubung" : "Belum terhubung"}</span>
+                <span className={"rounded-lg px-2 py-1 text-xs font-semibold " + (id==="han" ? "bg-violet-500/20 text-violet-300" : id==="edith" ? "bg-amber-500/20 text-amber-300" : "bg-emerald-500/20 text-emerald-300")}>{uji}</span>
+                <span className="flex items-center gap-2 tabular-nums">{own.length}<span aria-hidden>›</span></span>
+              </button>
+            );
+          })}
+          <p className="mt-2 text-xs text-muted-foreground">Status koneksi/uji dari kantor-ai/employees + kantor-ai/divisions; task aktif dari kantor-ai/tasks.</p>
+        </div>
+        <OverviewPanels data={data} reload={() => reload((n) => n + 1)} openTask={select} openApproval={() => setTab("Tasks")} />
       </div>
         </>
       )}
@@ -719,12 +705,15 @@ async function officeAction<T>(id: number, body: object): Promise<T> {
 }
 
 
-function OverviewPanels({ data, reload, openTask }: { data: Office; reload: () => void; openTask: (id: number) => void }) {
+function OverviewPanels({ data, reload, openTask, openApproval }: { data: Office; reload: () => void; openTask: (id: number) => void; openApproval: () => void }) {
   const [title, setTitle] = useState("");
-  const [assignee, setAssignee] = useState("");
+  const [assignee, setAssignee] = useState("han");
+  const [context, setContext] = useState("KABYRA");
+  const [priority, setPriority] = useState("medium");
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
-  const attention = data.tasks.filter((t) => ["blocked", "awaiting_approval"].includes(t.status));
+  const attention = data.tasks.filter((t) => ["blocked", "awaiting_approval"].includes(t.status)).sort((a,b) => Number(b.overdue)-Number(a.overdue) || b.id-a.id);
   async function submit() {
     if (!title.trim()) return;
     setBusy(true); setMsg("");
@@ -733,34 +722,58 @@ function OverviewPanels({ data, reload, openTask }: { data: Office; reload: () =
       const res = await fetch(base + "/kantor-ai/quick-command", {
         method: "POST", credentials: "include", redirect: "error",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ title: title.trim(), assignee: assignee || null,
+        body: JSON.stringify({ title: title.trim(), assignee, context, priority, source: "quick_command",
           idempotency_key: "qc-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) }),
       });
       if (!res.ok) throw new Error("API gagal (" + res.status + ")");
-      setTitle(""); setMsg("Quick Command tercatat. Dispatch: Integration Required."); reload();
+      const out = await res.json().catch(() => ({})); setCode(out.coordination_code ?? out.task?.coordination_code ?? out.code ?? ""); setTitle(""); setMsg("Quick Command tercatat. Dispatch: Integration Required."); reload();
     } catch (e) { setMsg(e instanceof Error ? e.message : "Gagal."); }
     finally { setBusy(false); }
   }
   return (
-    <div className="grid gap-3 lg:grid-cols-2">
+    <div className="space-y-3">
       <div className={panel + " space-y-3"}>
-        <h2 className="font-semibold">Quick Command</h2>
-        <p className="text-sm text-muted-foreground">Catat instruksi dan tetapkan satu PIC. Tanpa PIC masuk triage Chief.</p>
-        <input className={field + " w-full"} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Instruksi / judul tugas" />
+        <div className="flex items-start justify-between gap-3">
+          <div><h2 className="font-semibold">Quick Command</h2>
+          <p className="text-sm text-muted-foreground">Catat instruksi dan tetapkan PIC</p></div>
+          <span className="rounded-lg bg-violet-500/20 px-2 py-1 text-xs font-semibold text-violet-300">⚡ Owner</span>
+        </div>
+        <p className="text-sm text-muted-foreground">Quick Command hanya untuk owner/Chief dan koordinator harian Edith/Yurneth (pencatat). Divisi menerima brief lewat koordinasi harian Edith/Yurneth; keputusan/eskalasi naik ke Han dan melaporkan task miliknya dari halaman Tasks.</p>
+        <textarea className={field + " w-full"} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Instruksi / judul task…" rows={3} />
         <div className="flex flex-wrap gap-2">
-          <select className={field} value={assignee} onChange={(e) => setAssignee(e.target.value)}>
-            <option value="">Auto Assign / triage Chief</option>
+          <select aria-label="PIC" className={field} value={assignee} onChange={(e) => setAssignee(e.target.value)}>
             {Object.entries(roles).map(([id, [n]]) => <option key={id} value={id}>{n}</option>)}
           </select>
-          <button className={active} disabled={busy || !title.trim()} onClick={submit}>Catat</button>
+          <select aria-label="Konteks" className={field} value={context} onChange={(e) => setContext(e.target.value)}>
+            <option>KABYRA</option><option>UNIMUS</option><option>PRIBADI</option>
+          </select>
+          <select aria-label="Prioritas" className={field} value={priority} onChange={(e) => setPriority(e.target.value)}>
+            <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="urgent">Urgent</option>
+          </select>
+          <button className={active} disabled={busy} onClick={() => title.trim() ? submit() : setMsg("Instruksi Quick Command wajib diisi.")}>{busy ? "Mencatat…" : "Catat & tetapkan PIC"}</button>
         </div>
+        {code && <p className="text-sm font-semibold text-cyan-400">{code}</p>}
+        <p className="text-xs text-muted-foreground">Kode KB + idempotency; QA default Settings; dispatch manual Han.</p>
         {msg && <p className="text-sm text-muted-foreground">{msg}</p>}
       </div>
       <div className={panel + " space-y-2"}>
-        <h2 className="font-semibold">Needs Your Attention · {attention.length}</h2>
-        {attention.length === 0 && <p className="text-sm text-muted-foreground">Tidak ada Blocked / Awaiting Approval.</p>}
-        {attention.map((t) => <button key={t.id} onClick={() => openTask(t.id)} className="block w-full border-t border-white/10 py-2 text-left text-sm hover:text-cyan-400">{labels[t.status] ?? t.status} · {name(t.assignee)} · {t.title}</button>)}
-        <p className="text-xs text-muted-foreground">Endpoint: GET /api/kantor-ai/overview · employees · POST quick-command</p>
+        <h2 className="font-semibold">Koordinator harian Yurneth & Edith</h2>
+        <p className="text-sm text-muted-foreground">Pencatat brief dan eskalasi harian; keputusan naik ke Han, approval tetap Bayu. Koordinator tidak memberi wewenang approval/verifikasi/QA.</p>
+      </div>
+      <div className={panel + " space-y-2"}>
+        <div className="flex items-start justify-between gap-3">
+          <div><h2 className="font-semibold">Needs Your Attention</h2>
+          <p className="text-sm text-muted-foreground">Blocked & approval</p></div>
+          {attention.some((t) => t.status === "awaiting_approval") && <button className="text-sm text-cyan-400 hover:underline" onClick={openApproval}>Buka Approval</button>}
+        </div>
+        {attention.length === 0 && <p className="text-sm text-muted-foreground">Tidak ada task blocked atau menunggu approval.</p>}
+        {attention.slice(0,6).map((t) => (
+          <button key={t.id} onClick={() => openTask(t.id)} className="block w-full border-t border-white/10 py-2 text-left text-sm hover:text-cyan-400">
+            <strong className="block">{t.title}</strong>
+            <span className="text-xs text-muted-foreground">{t.coordination_code ?? "KB"} · #{t.id} · {name(t.assignee)} · <span className={t.status==="blocked" ? "text-rose-400" : "text-amber-400"}>{labels[t.status] ?? t.status}</span>{t.overdue ? " · lewat tenggat" : ""}{t.deadline ? " · tenggat " + date(t.deadline) + " WIB" : ""}</span>
+          </button>
+        ))}
+        {attention.length > 6 && <p className="text-sm text-muted-foreground">+{attention.length-6} lainnya di Tasks / Approval.</p>}
       </div>
     </div>
   );
