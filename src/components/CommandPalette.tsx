@@ -3,13 +3,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
-import { Search, KanbanSquare, Flame, BookOpen, NotebookPen, ArrowRight, Command } from "lucide-react";
+import { Search, KanbanSquare, Flame, BookOpen, NotebookPen, ArrowRight, Command, Bot, FolderKanban, Megaphone, Users } from "lucide-react";
 
 type Item = {
   id: string;
   label: string;
   hint?: string;
-  category: "Tasks" | "Habits" | "Journal" | "Boards" | "Pages";
+  category: "Tasks" | "Habits" | "Journal" | "Boards" | "Pages" | "Kantor AI" | "Kantor AI Tasks" | "Projects" | "AI Employees" | "Handbook" | "Pengumuman";
   icon: React.ComponentType<{ className?: string }>;
   action: () => void;
 };
@@ -19,6 +19,85 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const { tasks, habits, journals, boards, setActiveBoard } = useStore();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
+  const [kantorItems, setKantorItems] = useState<Item[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    let alive = true;
+    const gotoKantor = (detail: { tab: string; employee?: string; taskId?: number }) => () => {
+      try { sessionStorage.setItem("kantor-ai-navigate", JSON.stringify(detail)); } catch { /* abaikan */ }
+      navigate({ to: "/kantor-ai" as never });
+      window.setTimeout(() => window.dispatchEvent(new CustomEvent("kantor-ai-navigate", { detail })), 50);
+    };
+    const submenus = ["Overview", "AI Employees", "Projects", "Tasks", "Activity", "Company Handbook", "Settings", "Integrasi"];
+    const roles: Record<string, [string, string]> = {
+      han: ["Han", "Chief of Staff"], yurneth: ["Yurneth", "Co-Chief/Admin"],
+      edith: ["Edith", "Sekretaris Chief dan UNIMUS"], clover: ["Clover J", "Developer"],
+      ernan: ["Ernan", "Designer"], yutia: ["Yutia", "Content & Marketing"],
+      rinne: ["Rinne", "Research & QA"], rihwa: ["Rihwa", "Finance"],
+    };
+    const list: Item[] = [
+      ...submenus.map((tab) => ({
+        id: `kantor-sub-${tab}`, label: `Kantor AI ${tab}`, hint: "Submenu Kantor AI",
+        category: "Kantor AI" as const, icon: Bot, action: gotoKantor({ tab }),
+      })),
+      ...Object.entries(roles).map(([id, [label, role]]) => ({
+        id: `kantor-emp-${id}`, label, hint: `${role} · AI Employees`,
+        category: "AI Employees" as const, icon: Users, action: gotoKantor({ tab: "AI Employees", employee: id }),
+      })),
+      ...["Sumber kebenaran tunggal", "Routing satu PIC", "Alur status", "Approval hanya Bayu",
+        "Done hanya verifikasi non-PIC", "Eskalasi & konteks", "Dispatch & integrasi"].map((judul) => ({
+        id: `kantor-hb-${judul}`, label: judul, hint: "Company Handbook",
+        category: "Handbook" as const, icon: BookOpen, action: gotoKantor({ tab: "Company Handbook" }),
+      })),
+    ];
+    setKantorItems(list);
+    const base = import.meta.env.DEV ? "http://127.0.0.1:8000/api" : "/api";
+    const get = async (path: string) => {
+      const r = await fetch(base + path, { credentials: "include", cache: "no-store", redirect: "error", headers: { Accept: "application/json" } });
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    };
+    void (async () => {
+      const extra: Item[] = [];
+      try {
+        const ov = await get("/kantor-ai/overview");
+        for (const t of ov.tasks ?? []) extra.push({
+          id: `kantor-task-${t.id}`, label: t.title,
+          hint: `${t.coordination_code ?? "Kantor AI"} · ${roles[t.assignee]?.[0] ?? t.assignee ?? "Tanpa PIC"} · ${t.status}`,
+          category: "Kantor AI Tasks", icon: KanbanSquare, action: gotoKantor({ tab: "Tasks", taskId: t.id }),
+        });
+        for (const pr of ov.projects ?? []) extra.push({
+          id: `kantor-project-${pr.id}`, label: pr.name, hint: "Project Kantor AI",
+          category: "Projects", icon: FolderKanban, action: gotoKantor({ tab: "Projects" }),
+        });
+        for (const a of ov.announcements ?? []) extra.push({
+          id: `kantor-ann-${a.id}`, label: a.title, hint: `Pengumuman · ${roles[a.author]?.[0] ?? a.author ?? ""} ${a.body ?? ""}`.slice(0, 160),
+          category: "Pengumuman", icon: Megaphone, action: gotoKantor({ tab: "Activity" }),
+        });
+      } catch { /* submenu/employee/handbook statis tetap tampil */ }
+      try {
+        const ann = await get("/kantor-ai/announcements");
+        for (const a of ann.announcements ?? ann.data ?? []) {
+          if (!extra.some((x) => x.id === `kantor-ann-${a.id}`)) extra.push({
+            id: `kantor-ann-${a.id}`, label: a.title, hint: `Pengumuman · ${a.body ?? ""}`.slice(0, 160),
+            category: "Pengumuman", icon: Megaphone, action: gotoKantor({ tab: "Activity" }),
+          });
+        }
+      } catch { /* pengumuman dari overview bila ada */ }
+      try {
+        const hb = await get("/kantor-ai/handbook");
+        const title = hb.handbook?.title;
+        if (title) extra.push({
+          id: "kantor-handbook-live", label: title,
+          hint: `Company Handbook · ${(hb.handbook?.lines ?? []).join(" ")}`.slice(0, 200),
+          category: "Handbook", icon: BookOpen, action: gotoKantor({ tab: "Company Handbook" }),
+        });
+      } catch { /* handbook statis tetap tampil */ }
+      if (alive && extra.length) setKantorItems([...list, ...extra]);
+    })();
+    return () => { alive = false; };
+  }, [open, navigate]);
 
   useEffect(() => {
     if (open) { setQ(""); setActive(0); }
@@ -65,6 +144,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       ["/pomodoro", "Pomodoro", "Pages"],
       ["/analytics", "Analytics", "Pages"],
       ["/settings", "Settings", "Pages"],
+      ["/kantor-ai", "Kantor AI", "Pages"],
     ];
     for (const [to, label] of pages) {
       list.push({
@@ -72,8 +152,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         action: () => navigate({ to: to as never }),
       });
     }
-    return list;
-  }, [tasks, habits, journals, boards, navigate, setActiveBoard]);
+    return [...kantorItems, ...list];
+  }, [tasks, habits, journals, boards, navigate, setActiveBoard, kantorItems]);
 
   const filtered = useMemo(() => {
     const needle = q.toLowerCase().trim();
@@ -127,7 +207,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 autoFocus
                 value={q}
                 onChange={(e) => { setQ(e.target.value); setActive(0); }}
-                placeholder="Search tasks, habits, journal, boards…"
+                placeholder="Cari task, project, employee, handbook, pengumuman… (Ctrl+K)"
                 className="flex-1 bg-transparent outline-none text-sm placeholder:text-muted-foreground"
               />
               <kbd className="text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground">ESC</kbd>
@@ -171,7 +251,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
             <div className="flex items-center justify-between px-4 py-2 border-t border-border text-[11px] text-muted-foreground bg-secondary/40">
               <span className="inline-flex items-center gap-1.5"><Command className="h-3 w-3" /> Command Palette</span>
-              <span>↑↓ navigate · ↵ select</span>
+              <span>Ctrl+K buka/tutup · ↑↓ navigasi · ↵ pilih · Esc tutup</span>
             </div>
           </motion.div>
         </motion.div>

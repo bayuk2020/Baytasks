@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { Sun, Moon, Command, Clock, Flame, Menu } from "lucide-react";
+import { Sun, Moon, Command, Clock, Flame, Menu, Search } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { computeStreak } from "@/lib/momentum";
 import { NotificationBell } from "./NotificationCenter";
@@ -59,11 +59,13 @@ export function Topbar({ onOpenPalette, onOpenSidebar }: {
         <div className="flex-1" />
         <button
           onClick={onOpenPalette}
-          className="hidden sm:inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-border hover:border-primary/50 hover:text-primary transition text-xs text-muted-foreground"
+          aria-label="Pencarian global Ctrl+K"
+          className="inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-border hover:border-primary/50 hover:text-primary transition text-xs text-muted-foreground"
         >
-          <Command className="h-3.5 w-3.5" />
-          <span>Quick find</span>
-          <kbd className="ml-1 text-[10px] px-1.5 py-0.5 rounded border border-border">⌘K</kbd>
+          <Search className="h-3.5 w-3.5 sm:hidden" />
+          <Command className="hidden h-3.5 w-3.5 sm:block" />
+          <span className="hidden sm:inline">Cari global</span>
+          <kbd className="ml-1 hidden text-[10px] px-1.5 py-0.5 rounded border border-border sm:inline">Ctrl K</kbd>
         </button>
 
         {/* POMODORO -- kontrol global, timer jalan terus di semua halaman */}
