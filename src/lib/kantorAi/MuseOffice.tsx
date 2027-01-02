@@ -178,7 +178,7 @@ function Dashboard() {
       try {
         let value: Office;
         try {
-          const base = import.meta.env.DEV ? "http://127.0.0.1:8000/api" : "/api";
+          const base = import.meta.env.DEV ? "http://127.0.0.1:8000/api" : "https://api.kabyra.my.id/api";
           const r = await fetch(base + "/kantor-ai/overview", { credentials: "include", cache: "no-store", redirect: "error", headers: { Accept: "application/json" } });
           if (!r.ok) throw new Error(String(r.status));
           value = await r.json();
@@ -729,7 +729,7 @@ function OverviewPanels({ data, reload, openTask }: { data: Office; reload: () =
     if (!title.trim()) return;
     setBusy(true); setMsg("");
     try {
-      const base = import.meta.env.DEV ? "http://127.0.0.1:8000/api" : "/api";
+      const base = import.meta.env.DEV ? "http://127.0.0.1:8000/api" : "https://api.kabyra.my.id/api";
       const res = await fetch(base + "/kantor-ai/quick-command", {
         method: "POST", credentials: "include", redirect: "error",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -876,7 +876,7 @@ function TeamProfileEditor({ data, reload }: { data: Office; reload: () => void 
 
 type ProjectRow = { id:number; name:string; emoji?:string|null; description?:string|null; owner?:string|null; deadline?:string|null; boards:number; boards_list?:{id:number;name:string}[]; tasks:number; active_tasks:number; done_tasks:number; pics?:string[] };
 async function kantor<T>(path:string, method="GET", body?:object|FormData):Promise<T>{
-  const base = import.meta.env.DEV ? "http://127.0.0.1:8000/api" : "/api";
+  const base = import.meta.env.DEV ? "http://127.0.0.1:8000/api" : "https://api.kabyra.my.id/api";
   const isForm = body instanceof FormData;
   const r = await fetch(base+"/kantor-ai"+path,{method,credentials:"include",cache:"no-store",redirect:"error",headers:{Accept:"application/json",...(body&&!isForm?{"Content-Type":"application/json"}:{})},body:body?(isForm?body:JSON.stringify(body)):undefined});
   if(!r.ok){ let detail=""; try{ const j=await r.json(); detail=j.message??j.error??""; }catch{ /* bukan JSON */ }
@@ -884,7 +884,7 @@ async function kantor<T>(path:string, method="GET", body?:object|FormData):Promi
   return r.json();
 }
 async function kantorBlob(path:string):Promise<Blob>{
-  const base = import.meta.env.DEV ? "http://127.0.0.1:8000/api" : "/api";
+  const base = import.meta.env.DEV ? "http://127.0.0.1:8000/api" : "https://api.kabyra.my.id/api";
   const r = await fetch(base+"/kantor-ai"+path,{credentials:"include",cache:"no-store",redirect:"error",headers:{Accept:"application/pdf, application/json"}});
   if(!r.ok){ let detail=""; try{ const j=await r.json(); detail=j.message??j.error??""; }catch{ /* bukan JSON */ }
     throw new Error("API kantor-ai gagal ("+r.status+")"+(detail?": "+detail:"")); }
@@ -1430,7 +1430,7 @@ function IntegrasiPanel({ data, connectedCount, queueCount, exportJson, reload }
   const [checkedAt, setCheckedAt] = useState<string>("");
   async function probe(paths: string[]) {
     setBusy(true);
-    const base = import.meta.env.DEV ? "http://127.0.0.1:8000/api" : "/api";
+    const base = import.meta.env.DEV ? "http://127.0.0.1:8000/api" : "https://api.kabyra.my.id/api";
     const out: ProbeResult[] = [];
     for (const path of paths) {
       const t0 = performance.now();
@@ -1490,7 +1490,7 @@ function IntegrasiPanel({ data, connectedCount, queueCount, exportJson, reload }
           {busy && !results.length && <p className="text-muted-foreground">Menguji endpoint langsung dari browser…</p>}
           {results.map((r) => (
             <div key={r.path} className="grid gap-1 border-t border-white/10 py-2.5 md:grid-cols-[1.2fr_7rem_1.6fr]">
-              <code className="break-all text-cyan-400">GET /api/kantor-ai/{r.path}</code>
+              <code className="break-all text-cyan-400">GET api.kabyra.my.id/api/kantor-ai/{r.path}</code>
               <span className={r.status >= 200 && r.status < 300 ? "font-medium text-emerald-400" : "font-medium text-rose-400"}>
                 {r.status || "—"} · {r.ms} ms
               </span>
@@ -1510,7 +1510,7 @@ function IntegrasiPanel({ data, connectedCount, queueCount, exportJson, reload }
         {gagal.map((r) => (
           <div key={r.path} className="flex flex-wrap items-center gap-2 border-t border-white/10 py-2.5">
             <span className="min-w-48 flex-1">
-              <code className="text-cyan-400">GET /api/kantor-ai/{r.path}</code> ·{" "}
+              <code className="text-cyan-400">GET api.kabyra.my.id/api/kantor-ai/{r.path}</code> ·{" "}
               <span className="text-rose-400">{r.status || "gagal"}</span>
               <span className="block break-words text-xs text-muted-foreground">{r.detail}</span>
             </span>

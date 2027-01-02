@@ -52,7 +52,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       })),
     ];
     setKantorItems(list);
-    const base = import.meta.env.DEV ? "http://127.0.0.1:8000/api" : "/api";
+    const base = import.meta.env.DEV ? "http://127.0.0.1:8000/api" : "https://api.kabyra.my.id/api";
     const get = async (path: string) => {
       const r = await fetch(base + path, { credentials: "include", cache: "no-store", redirect: "error", headers: { Accept: "application/json" } });
       if (!r.ok) throw new Error(String(r.status));
